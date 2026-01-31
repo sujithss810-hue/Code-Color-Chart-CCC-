@@ -1,0 +1,1 @@
+The Coding Colour Chart is an interactive web project that displays 1000+ colors in a clean grid layout. Users can click any color to view its shades and see detailed information such as HEX, RGB, and HSL values. The design is fully responsive and easy to use for developers and designers.
