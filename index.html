@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Coding Colour Chart</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Segoe UI,sans-serif;
+}
+body{
+    background:#3a4f57;
+    color:#fff;
+}
+
+/* HEADER */
+header{
+    text-align:center;
+    padding:16px 10px;
+}
+header h1{
+    font-size:28px;
+    letter-spacing:1px;
+}
+
+/* GRID */
+.grid{
+    max-width:1000px;
+    margin:auto;
+    padding:15px;
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:14px;
+}
+.box{
+    aspect-ratio:1;
+    border-radius:8px;
+    cursor:pointer;
+    border:1px solid #ffffff55;
+    transition:0.2s;
+}
+.box:hover{ transform:scale(1.05); }
+
+/* VIEWS */
+.view{ display:none; }
+.active{ display:block; }
+
+/* BACK (PAGE 2) */
+.back{
+    padding:12px;
+    text-align:center;
+    background:#00000055;
+    cursor:pointer;
+}
+
+/* PAGE 3 – FULL SCREEN DETAIL */
+#detail{
+    height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    padding:20px;
+}
+.detailBox{
+    background:#00000075;
+    padding:38px 42px;
+    border-radius:24px;
+    max-width:460px;
+    box-shadow:0 0 30px #000000aa;
+}
+.detailBox h1{
+    font-size:30px;
+    margin-bottom:10px;
+    letter-spacing:1px;
+}
+.detailBox h2{
+    font-size:22px;
+    margin-bottom:22px;
+    opacity:0.95;
+}
+
+/* CODE HIGHLIGHT */
+.code{
+    margin:12px auto;
+    padding:12px 18px;
+    border-radius:14px;
+    background:#ffffff;
+    color:#000;
+    font-size:20px;
+    font-weight:600;
+    width:fit-content;
+    cursor:pointer;
+    transition:0.25s;
+}
+.code:hover{
+    background:#e2e8f0;
+    transform:scale(1.05);
+}
+.copied{
+    background:#22c55e !important;
+    color:#000;
+}
+
+/* INFO TEXT */
+.info{
+    font-size:18px;
+    margin:8px 0;
+}
+.hint{
+    font-size:14px;
+    opacity:0.85;
+    margin-top:10px;
+}
+
+/* MODERN BACK BUTTON (PAGE 3) */
+.backModern{
+    position:fixed;
+    top:18px;
+    left:18px;
+    padding:10px 20px;
+    border-radius:30px;
+    background:#00000070;
+    border:1px solid #ffffff55;
+    cursor:pointer;
+    font-size:14px;
+    backdrop-filter:blur(6px);
+    box-shadow:0 0 12px #000000aa;
+    transition:0.3s;
+}
+.backModern:hover{
+    background:#ffffff22;
+}
+</style>
+</head>
+<body>
+
+<header>
+    <h1>CODING COLOUR CHART</h1>
+</header>
+
+<!-- PAGE 1 -->
+<div id="page1" class="view active">
+    <div class="grid" id="palette"></div>
+</div>
+
+<!-- PAGE 2 -->
+<div id="page2" class="view">
+    <div class="back" onclick="goPage(1)">⬅ Back</div>
+    <div class="grid" id="shadeGrid"></div>
+</div>
+
+<!-- PAGE 3 -->
+<div id="page3" class="view">
+    <div class="backModern" onclick="goPage(2)">⬅ Back</div>
+    <div id="detail"></div>
+</div>
+
+<script>
+/* ---------- PAGE 1 : GENERATE 1000+ COLORS ---------- */
+const palette=document.getElementById("palette");
+const baseColors=[];
+
+for(let h=0; h<360; h+=6){
+  for(let s=50; s<=80; s+=10){
+    for(let l=35; l<=65; l+=10){
+      baseColors.push(hslToHex(h,s,l));
+    }
+  }
+}
+
+baseColors.forEach(color=>{
+    const b=document.createElement("div");
+    b.className="box";
+    b.style.background=color;
+    b.onclick=()=>openShades(color);
+    palette.appendChild(b);
+});
+
+/* ---------- PAGE 2 : SHADES ---------- */
+function openShades(base){
+    goPage(2);
+    const grid=document.getElementById("shadeGrid");
+    grid.innerHTML="";
+    const hsl=hexToHsl(base);
+
+    for(let i=0;i<30;i++){
+        let l=5+(i*(90/29));
+        let shade=hslToHex(hsl.h,hsl.s,l);
+        const b=document.createElement("div");
+        b.className="box";
+        b.style.background=shade;
+        b.onclick=()=>openDetail(shade);
+        grid.appendChild(b);
+    }
+}
+
+/* ---------- PAGE 3 : DETAIL ---------- */
+function openDetail(color){
+    goPage(3);
+    document.getElementById("page3").style.background=color;
+
+    const rgb=hexToRgb(color);
+    const hsl=hexToHsl(color);
+
+    document.getElementById("detail").innerHTML=`
+      <div class="detailBox">
+        <h1>COLORS CHART</h1>
+        <h2>${getExactColorName(hsl.h)}</h2>
+
+        <div class="code" id="hexCode" onclick="copyCode('${color}')">
+            ${color}
+        </div>
+
+        <div class="info">RGB : ${rgb.r}, ${rgb.g}, ${rgb.b}</div>
+        <div class="info">HSL : ${hsl.h}, ${hsl.s}%, ${hsl.l}%</div>
+
+        <div class="hint">Click the code to copy</div>
+      </div>
+    `;
+}
+
+/* ---------- NAV ---------- */
+function goPage(n){
+    document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));
+    document.getElementById("page"+n).classList.add("active");
+    document.body.style.background="#3a4f57";
+}
+
+/* ---------- COPY ---------- */
+function copyCode(code){
+    navigator.clipboard.writeText(code);
+    const el=document.getElementById("hexCode");
+    el.classList.add("copied");
+    el.innerText="Copied ✔";
+    setTimeout(()=>{
+        el.classList.remove("copied");
+        el.innerText=code;
+    },900);
+}
+
+/* ---------- COLOR HELPERS ---------- */
+function hexToRgb(hex){
+    return{
+        r:parseInt(hex.substr(1,2),16),
+        g:parseInt(hex.substr(3,2),16),
+        b:parseInt(hex.substr(5,2),16)
+    }
+}
+function hslToHex(h,s,l){
+    s/=100; l/=100;
+    const k=n=>(n+h/30)%12;
+    const a=s*Math.min(l,1-l);
+    const f=n=>l-a*Math.max(-1,Math.min(k(n)-3,Math.min(9-k(n),1)));
+    return "#"+[f(0),f(8),f(4)]
+      .map(x=>Math.round(x*255).toString(16).padStart(2,"0")).join("");
+}
+function hexToHsl(hex){
+    let r=parseInt(hex.substr(1,2),16)/255;
+    let g=parseInt(hex.substr(3,2),16)/255;
+    let b=parseInt(hex.substr(5,2),16)/255;
+    let max=Math.max(r,g,b), min=Math.min(r,g,b);
+    let h,s,l=(max+min)/2;
+    if(max!==min){
+        let d=max-min;
+        s=l>0.5?d/(2-max-min):d/(max+min);
+        h=(max===r?(g-b)/d+(g<b?6:0):max===g?(b-r)/d+2:(r-g)/d+4)*60;
+    }else{s=0;h=0;}
+    return {h:Math.round(h),s:Math.round(s*100),l:Math.round(l*100)};
+}
+function getExactColorName(h){
+    if(h<10||h>=350) return "Red";
+    if(h<25) return "Red Orange";
+    if(h<40) return "Orange";
+    if(h<55) return "Amber";
+    if(h<70) return "Yellow";
+    if(h<90) return "Yellow Green";
+    if(h<140) return "Green";
+    if(h<170) return "Spring Green";
+    if(h<200) return "Cyan";
+    if(h<220) return "Azure";
+    if(h<255) return "Blue";
+    if(h<280) return "Indigo";
+    if(h<300) return "Violet";
+    if(h<330) return "Magenta";
+    return "Rose";
+}
+</script>
+
+</body>
+</html>
